@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Крестики-нолики</title>
+<style>
+body{font-family:sans-serif;text-align:center}
+#g{display:grid;grid:repeat(3,80px)/repeat(3,80px);gap:5px;justify-content:center}
+#g button{font-size:40px}
+</style>
+<h2 id="s"></h2>
+<div id="g"></div>
+<p><button onclick="start()">Заново</button></p>
+<script>
+const L=['012','345','678','036','147','258','048','246'];
+let b,end;
+const cells=[...Array(9)].map((_,i)=>{
+  const c=document.createElement('button');
+  c.onclick=()=>play(i);
+  g.append(c);
+  return c;
+});
+const win=p=>L.some(l=>[...l].every(i=>b[i]==p));
+const put=(i,p)=>b[i]=cells[i].textContent=p;
+function over(p){
+  if(win(p)) s.textContent=p=='X'?'Вы победили!':'Компьютер победил';
+  else if(b.every(x=>x)) s.textContent='Ничья';
+  else return false;
+  return end=true;
+}
+function play(i){
+  if(end||b[i]) return;
+  put(i,'X');
+  if(over('X')) return;
+  const free=[...b.keys()].filter(i=>!b[i]);
+  const find=p=>free.find(i=>{b[i]=p;const w=win(p);b[i]='';return w});
+  put(find('O')??find('X')??(b[4]?free[Math.random()*free.length|0]:4),'O');
+  over('O');
+}
+function start(){
+  b=Array(9).fill('');
+  end=false;
+  cells.forEach(c=>c.textContent='');
+  s.textContent='Ваш ход (X)';
+}
+start();
+</script>
